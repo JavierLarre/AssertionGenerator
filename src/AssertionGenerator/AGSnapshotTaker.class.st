@@ -61,17 +61,16 @@ AGSnapshotTaker >> currentMutation: anObject [
 { #category : 'accessing' }
 AGSnapshotTaker >> differences [
 
-	| differences |
-	differences := Dictionary new.
-	mutatedSnapshots keysAndValuesDo: [ :mutation :snapshots |
-			snapshots keysAndValuesDo: [ :testCase :snapshot |
-					differences
-						at: mutation put: (AGSnapshotDifference new
-								 mutation: mutation;
-								 mutatedSnapshot: snapshot;
-								 originalSnapshot: (originalSnapshots at: testCase));
-						yourself ] ].
-	^ differences select: #isDifferent
+	| differences testCase |
+	differences := OrderedCollection new.
+	mutatedSnapshots keysAndValuesDo: [ :mutation :snapshots | 
+		testCase := (snapshots keys asSortedCollection: [ :a :b | a selector <= b selector ]) first.
+		differences add: (AGSnapshotDifference new
+				mutation: mutation;
+				mutatedSnapshot: (snapshots at: testCase);
+				originalSnapshot: (originalSnapshots at: testCase);
+				yourself) ].
+	^ differences select: #isDifferent 
 ]
 
 { #category : 'initialization' }
@@ -80,8 +79,8 @@ AGSnapshotTaker >> initialize [
 	super initialize.
 	context := thisContext.
 	isTestMutated := false.
-	mutatedSnapshots := Dictionary new.
-	originalSnapshots := Dictionary new
+	mutatedSnapshots := OrderedDictionary new.
+	originalSnapshots := OrderedDictionary new
 ]
 
 { #category : 'accessing' }

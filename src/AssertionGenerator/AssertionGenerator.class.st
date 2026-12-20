@@ -47,6 +47,7 @@ AssertionGenerator >> collectSnapshots [
 { #category : 'api' }
 AssertionGenerator >> findFor: aTestClass mutating: aClass [
 
+	SharedRandom globalGenerator seed: 4.
 	self
 		testClass: aTestClass;
 		classToMutate: aClass.
@@ -89,7 +90,8 @@ AssertionGenerator >> inyector [
 AssertionGenerator >> newMTAnalysis [
 
 	^ AGMuTalkAnalysis new
-		  budget: MTFreeBudget new;
+		  budget: (MTTimeBudget for: 3 minutes);
+		  mutantGenerationStrategy: MTSelectingFromCoverageMutantGenerationStrategy new;
 		  yourself
 ]
 
