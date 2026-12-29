@@ -8,9 +8,9 @@ Class {
 		'owner',
 		'funds'
 	],
-	#category : 'AssertionGenerator-Tests-Fixtures',
-	#package : 'AssertionGenerator-Tests',
-	#tag : 'Fixtures'
+	#category : 'AssertionGenerator-Examples-Examples',
+	#package : 'AssertionGenerator-Examples',
+	#tag : 'Examples'
 }
 
 { #category : 'as yet unclassified' }

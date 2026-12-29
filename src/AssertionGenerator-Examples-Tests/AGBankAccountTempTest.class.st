@@ -1,9 +1,9 @@
 Class {
 	#name : 'AGBankAccountTempTest',
 	#superclass : 'TestCase',
-	#category : 'AssertionGenerator-Tests-Fixtures',
-	#package : 'AssertionGenerator-Tests',
-	#tag : 'Fixtures'
+	#category : 'AssertionGenerator-Examples-Tests-Tests',
+	#package : 'AssertionGenerator-Examples-Tests',
+	#tag : 'Tests'
 }
 
 { #category : 'tests' }
