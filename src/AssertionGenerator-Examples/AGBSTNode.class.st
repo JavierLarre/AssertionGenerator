@@ -39,7 +39,7 @@ AGBSTNode >> insert: anObject [
 		ifFalse: [ right ifNil: [ right := self class value: anObject ] ifNotNil: [ right insert: anObject ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'evaluating' }
 AGBSTNode >> value [
 
 	^ value

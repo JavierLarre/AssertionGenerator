@@ -167,7 +167,7 @@ AGSnapshotTaker >> takeSnapshotInTest: aTestCase [
 
 	| snapshots |
 	sender := aTestCase.
-	context := thisContext sender.
+	context := thisContext sender copy.
 	snapshots := isTestMutated
 		             ifTrue: [ mutatedSnapshots at: currentMutation ifAbsentPut: [ Dictionary new ] ]
 		             ifFalse: [ originalSnapshots ].
