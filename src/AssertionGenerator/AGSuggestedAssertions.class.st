@@ -58,6 +58,12 @@ AGSuggestedAssertions >> predecessors [
 ]
 
 { #category : 'accessing' }
+AGSuggestedAssertions >> snapshotDifference [
+
+	^ snapshotDifference
+]
+
+{ #category : 'accessing' }
 AGSuggestedAssertions >> snapshotDifference: anObject [
 
 	snapshotDifference := anObject

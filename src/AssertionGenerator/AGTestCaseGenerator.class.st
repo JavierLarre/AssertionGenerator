@@ -26,6 +26,12 @@ AGTestCaseGenerator class >> generateTests: differences [
 	differences do: [ :difference | self generateTest: difference ]
 ]
 
+{ #category : 'formatting' }
+AGTestCaseGenerator >> accessorsFor: aVariableSequence [
+
+	^ self accessorsFor: aVariableSequence allButFirst variable: aVariableSequence first
+]
+
 { #category : 'private' }
 AGTestCaseGenerator >> accessorsFor: accessorCollection variable: aSymbol [
 
@@ -36,19 +42,39 @@ AGTestCaseGenerator >> accessorsFor: accessorCollection variable: aSymbol [
 ]
 
 { #category : 'accessing' }
+AGTestCaseGenerator >> assertCodeFrom: aSuggestedAssertion [
+
+	^ aSuggestedAssertion snapshotDifference isDifferentSpecies
+		  ifTrue: [
+		  self format: self classAssertFormat 
+				with: aSuggestedAssertion variables 
+				and: aSuggestedAssertion variableValue class ]
+		  ifFalse: [ 
+			self format: self valueAssertFormat 
+				with: aSuggestedAssertion variables 
+				and: aSuggestedAssertion variableValue ]
+]
+
+{ #category : 'accessing' }
 AGTestCaseGenerator >> assertsCode [
 
 	self suggestedAssertions children ifEmpty: [ ^ Array new ].
-	^ self suggestedAssertions leafs collect: [ :suggestedAssertionSequence |
-		  self formatAssertWithVariables: suggestedAssertionSequence variables andValue: suggestedAssertionSequence variableValue ]
+	^ self suggestedAssertions leafs collect: [ :suggestedAssertion |
+		  self assertCodeFrom: suggestedAssertion ]
+]
+
+{ #category : 'accessing' }
+AGTestCaseGenerator >> classAssertFormat [
+
+	^ 'self assert: {actual} class equals: {expected}'
 ]
 
 { #category : 'formatting' }
-AGTestCaseGenerator >> formatAssertWithVariables: variablesSequence andValue: object [
+AGTestCaseGenerator >> format: anAssertString with: aVariableSequence and: aValue [
 
-	^ 'self assert: {1} equals: {2}' format: {
-			  (self accessorsFor: variablesSequence allButFirst variable: variablesSequence first).
-			  object storeString }
+	^ anAssertString format: (Dictionary newFrom: {
+		   (#actual -> (self accessorsFor: aVariableSequence)).
+		   (#expected -> aValue storeString) })
 ]
 
 { #category : 'api' }
@@ -57,7 +83,7 @@ AGTestCaseGenerator >> generateAsserts [
 	self testCase class compile: self sourceCode 
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 AGTestCaseGenerator >> methodNode [
 
 	^ Smalltalk compiler
@@ -77,7 +103,7 @@ AGTestCaseGenerator >> snapshotDifference: anObject [
 	snapshotDifference := anObject
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 AGTestCaseGenerator >> sourceCode [
 
 	| ast |
@@ -88,7 +114,7 @@ AGTestCaseGenerator >> sourceCode [
 	^ ast formattedCode
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 AGTestCaseGenerator >> suggestedAssertName [
 
 	^ self testCase selector , 'SuggestedFrom' , snapshotDifference mutation operator class name
@@ -102,35 +128,20 @@ AGTestCaseGenerator >> suggestedAssertions [
 		  yourself 
 ]
 
-{ #category : 'as yet unclassified' }
-AGTestCaseGenerator >> suggestionValue: accessorCollection [
-
-	| suggestionValue |
-	suggestionValue := self 
-		suggestionValue: accessorCollection 
-		from: snapshotDifference originalSnapshot deserializedSender.
-	^ suggestionValue
-]
-
-{ #category : 'as yet unclassified' }
-AGTestCaseGenerator >> suggestionValue: accessorCollection from: anObject [
-
-	^ accessorCollection isEmpty
-		  ifTrue: [ anObject ]
-		  ifFalse: [
-				  self
-					  suggestionValue: accessorCollection allButFirst
-					  from: (anObject instVarNamed: accessorCollection first) ]
-]
-
 { #category : 'accessing' }
 AGTestCaseGenerator >> testCase [
 
 	^ snapshotDifference sender
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 AGTestCaseGenerator >> testCaseParseTree [
 
 	^ self testCase class parseTreeForSelector: self testCase selector
+]
+
+{ #category : 'accessing' }
+AGTestCaseGenerator >> valueAssertFormat [
+
+	^ 'self assert: {actual} equals: {expected}'
 ]

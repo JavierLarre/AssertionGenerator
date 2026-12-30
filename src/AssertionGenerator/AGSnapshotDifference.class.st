@@ -100,7 +100,7 @@ AGSnapshotDifference >> variablesWithDifferentValues [
 
 	| variableNames |
 	self isDifferentSpecies ifTrue: [ ^ Array new ].
-	variableNames := self sender class allInstVarNames, originalSnapshot deserializedTemporaryVariables keys.
-	^ variableNames select: [ :instVarName |
-		                     (self differenceOfInstVarAt: instVarName) isDifferent ]
+	(self sender isKindOf: Collection) ifTrue: [ ^ Array new ]. "so as to not expose collection's internals"
+	variableNames := self sender class allInstVarNames , originalSnapshot deserializedTemporaryVariables keys.
+	^ variableNames select: [ :instVarName | (self differenceOfInstVarAt: instVarName) isDifferent ]
 ]
